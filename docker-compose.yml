@@ -1,0 +1,45 @@
+services:
+  mfa:
+    image: mmcauliffe/montreal-forced-aligner:latest
+    container_name: mfa-aligner
+    volumes:
+      - ./data:/data
+      - mfa-models:/mfa/pretrained_models
+      - /tmp:/tmp
+    working_dir: /data
+    command: ["mfa", "--help"]
+    shm_size: '4gb'
+
+  align-french:
+    image: mmcauliffe/montreal-forced-aligner:latest
+    volumes:
+      - ./data:/data
+      - mfa-models:/mfa/pretrained_models
+    working_dir: /data
+    command: ["mfa", "align", "/data/input", "french_mfa", "french_mfa", "/data/output", "--g2p_model_path", "french_mfa", "--output_format", "json", "--clean", "--overwrite"]
+    shm_size: '4gb'
+
+  align-english:
+    image: mmcauliffe/montreal-forced-aligner:latest
+    volumes:
+      - ./data:/data
+      - mfa-models:/mfa/pretrained_models
+    working_dir: /data
+    command: ["mfa", "align", "/data/input", "english_us_arpa", "english_us_arpa", "/data/output", "--g2p_model_path", "english_us_arpa", "--output_format", "json", "--clean", "--overwrite"]
+    shm_size: '4gb'
+
+  download-models:
+    image: mmcauliffe/montreal-forced-aligner:latest
+    volumes:
+      - mfa-models:/mfa/pretrained_models
+    command: >
+      sh -c "mfa model download dictionary french_mfa &&
+             mfa model download acoustic french_mfa &&
+             mfa model download g2p french_mfa &&
+             mfa model download dictionary english_us_arpa &&
+             mfa model download acoustic english_us_arpa &&
+             mfa model download g2p english_us_arpa"
+    shm_size: '4gb'
+
+volumes:
+  mfa-models:
